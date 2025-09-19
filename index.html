@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>네트워크의 이해 퀴즈</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .term-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out, padding 0.5s ease-in-out;
+            padding: 0 1.5rem;
+        }
+        .term-content.active {
+            max-height: 500px; /* 충분한 높이 */
+            padding: 1rem 1.5rem;
+        }
+        .quiz-option:hover {
+            background-color: #dbeafe;
+        }
+        .quiz-option.selected {
+            background-color: #93c5fd;
+            border-color: #3b82f6;
+        }
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        .correct-answer {
+            background-color: #d1fae5;
+        }
+        .wrong-answer {
+            background-color: #fee2e2;
+        }
+        /* 로딩 스피너 */
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 4px solid #3498db;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-blue-600">네트워크의 이해 완전 정복! 🌐</h1>
+            <p class="text-lg text-gray-600 mt-4">핵심 용어를 복습하고 퀴즈로 실력을 확인해보세요.</p>
+        </header>
+
+        <!-- 용어 정리 섹션 -->
+        <section id="glossary" class="mb-12">
+            <h2 class="text-3xl font-bold mb-6 text-center text-gray-700">핵심 용어 다시보기 📚</h2>
+            <div class="space-y-4">
+                <div class="term-item bg-white rounded-lg shadow-md">
+                    <button class="term-title w-full text-left p-4 font-semibold text-lg text-blue-700 flex justify-between items-center">
+                        <span>네트워크의 종류 (LAN, WAN)</span>
+                        <span class="transform transition-transform duration-300 ">▼</span>
+                    </button>
+                    <div class="term-content text-gray-600">
+                        <p><strong>LAN (Local Area Network):</strong> 집, 사무실 등 좁은 공간을 연결하는 근거리 통신망입니다.<br><strong>WAN (Wide Area Network):</strong> 도시, 국가를 넘어 전 세계의 LAN들을 연결하는 광역 통신망으로, 인터넷이 대표적인 예입니다.</p>
+                    </div>
+                </div>
+                <div class="term-item bg-white rounded-lg shadow-md">
+                    <button class="term-title w-full text-left p-4 font-semibold text-lg text-blue-700 flex justify-between items-center">
+                        <span>네트워크 토폴로지 (Topology)</span>
+                         <span class="transform transition-transform duration-300 ">▼</span>
+                    </button>
+                    <div class="term-content text-gray-600">
+                        <p>네트워크 장치들이 물리적 또는 논리적으로 연결된 구조를 의미합니다.<br><strong>스타형(Star):</strong> 중앙 허브에 모든 장치가 연결된 구조.<br><strong>메시형(Mesh):</strong> 모든 장치가 서로 직접 연결되어 안정성이 매우 높은 구조.</p>
+                    </div>
+                </div>
+                <div class="term-item bg-white rounded-lg shadow-md">
+                    <button class="term-title w-full text-left p-4 font-semibold text-lg text-blue-700 flex justify-between items-center">
+                        <span>스위치(Switch) vs 라우터(Router)</span>
+                         <span class="transform transition-transform duration-300 ">▼</span>
+                    </button>
+                    <div class="term-content text-gray-600">
+                        <p><strong>스위치:</strong> 동일한 네트워크(LAN) 내에서 기기들을 연결하여 데이터를 효율적으로 전송합니다. MAC 주소를 사용합니다.<br><strong>라우터:</strong> 서로 다른 네트워크(예: 우리 집 LAN과 인터넷)를 연결하고 데이터의 최적 경로를 찾아줍니다. IP 주소를 사용합니다.</p>
+                    </div>
+                </div>
+                <div class="term-item bg-white rounded-lg shadow-md">
+                    <button class="term-title w-full text-left p-4 font-semibold text-lg text-blue-700 flex justify-between items-center">
+                        <span>IP 주소 vs MAC 주소</span>
+                         <span class="transform transition-transform duration-300 ">▼</span>
+                    </button>
+                    <div class="term-content text-gray-600">
+                        <p><strong>IP 주소 (논리적 주소):</strong> 네트워크상에서 기기를 식별하는 주소로, 변경될 수 있습니다. (예: 192.168.1.100)<br><strong>MAC 주소 (물리적 주소):</strong> 네트워크 카드(NIC)에 고정된 고유 주소로, 변경되지 않습니다. (예: 00:1A:2B:3C:4D:5E)</p>
+                    </div>
+                </div>
+                <div class="term-item bg-white rounded-lg shadow-md">
+                    <button class="term-title w-full text-left p-4 font-semibold text-lg text-blue-700 flex justify-between items-center">
+                        <span>방화벽(Firewall)과 NAT</span>
+                         <span class="transform transition-transform duration-300 ">▼</span>
+                    </button>
+                    <div class="term-content text-gray-600">
+                        <p><strong>방화벽:</strong> 정해진 규칙에 따라 네트워크 트래픽을 제어하여 외부의 위협으로부터 내부 네트워크를 보호하는 보안 시스템입니다.<br><strong>NAT (Network Address Translation):</strong> 하나의 공인 IP 주소를 여러 개의 사설 IP 주소로 변환하여 여러 기기가 인터넷을 공유하게 하고, 내부 네트워크 보안을 강화하는 기술입니다.</p>
+                    </div>
+                </div>
+                 <div class="term-item bg-white rounded-lg shadow-md">
+                    <button class="term-title w-full text-left p-4 font-semibold text-lg text-blue-700 flex justify-between items-center">
+                        <span>TCP/IP와 DNS</span>
+                         <span class="transform transition-transform duration-300 ">▼</span>
+                    </button>
+                    <div class="term-content text-gray-600">
+                        <p><strong>TCP/IP:</strong> 인터넷 통신의 핵심 규칙 세트(프로토콜)입니다. TCP는 데이터의 신뢰성 있는 전송을, IP는 데이터의 주소를 지정하고 경로를 찾는 역할을 합니다.<br>
+                           <strong>DNS (Domain Name System):</strong> 'www.google.com'과 같은 도메인 이름을 컴퓨터가 이해하는 IP 주소로 변환해주는 '인터넷 전화번호부'입니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 사용자 정보 입력 섹션 -->
+        <section id="user-info-section" class="bg-white p-6 md:p-8 rounded-lg shadow-xl mb-8">
+            <h2 class="text-2xl font-bold mb-6 text-center text-gray-700">퀴즈 시작 전 정보 입력 📝</h2>
+            <div class="space-y-4">
+                <div>
+                    <label for="student-name" class="block text-sm font-medium text-gray-700">이름</label>
+                    <input type="text" id="student-name" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="홍길동">
+                </div>
+                <div>
+                    <label for="student-id" class="block text-sm font-medium text-gray-700">학번</label>
+                    <input type="text" id="student-id" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="202512345">
+                </div>
+            </div>
+            <div class="text-center mt-6">
+                <button id="start-quiz-btn" class="bg-green-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-green-700 transition-colors duration-300 text-lg">퀴즈 시작!</button>
+            </div>
+        </section>
+
+        <!-- 퀴즈 섹션 -->
+        <section id="quiz-section" class="hidden">
+            <h2 class="text-3xl font-bold mb-8 text-center text-gray-700">도전! 네트워크 이해 퀴즈 🏆</h2>
+            <div id="quiz-container" class="bg-white p-6 md:p-8 rounded-lg shadow-xl">
+                <!-- 퀴즈 문항이 여기에 동적으로 추가됩니다. -->
+            </div>
+            <div class="text-center mt-8">
+                <button id="submit-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors duration-300 text-lg flex items-center justify-center mx-auto">
+                    <span id="submit-btn-text">결과 확인 및 제출</span>
+                    <div id="submit-loader" class="loader hidden ml-3"></div>
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- 결과 모달 -->
+    <div id="result-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop">
+        <div class="bg-white rounded-lg shadow-2xl w-11/12 md:w-3/4 lg:w-1/2 max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b">
+                <h2 class="text-2xl font-bold text-center">퀴즈 결과</h2>
+            </div>
+            <div class="p-6 text-center">
+                <p class="text-4xl font-bold mb-2" id="score"></p>
+                <p class="text-lg text-gray-600 mb-6" id="score-message"></p>
+                <p class="text-sm text-gray-500" id="submission-status"></p>
+            </div>
+            <div id="explanations" class="px-6 pb-6">
+                <!-- 해설이 여기에 동적으로 추가됩니다. -->
+            </div>
+            <div class="p-4 bg-gray-50 text-center">
+                <button id="close-modal-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors duration-300">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===================================================================================
+        // [중요] 구글 시트 연동을 위한 설정 안내
+        // ===================================================================================
+        // 1. 결과를 저장할 구글 시트를 만들고 엽니다.
+        // 2. 상단 메뉴에서 [확장 프로그램] > [Apps Script]를 클릭합니다.
+        // 3. 열리는 스크립트 편집기의 내용을 모두 지우고, 주석 안의 [APPS SCRIPT 코드] 전체를 복사하여 붙여넣습니다.
+        /*
+        // ------------------------- [APPS SCRIPT 코드 시작] -------------------------
+        function doPost(e) {
+          try {
+            // "YOUR_SHEET_ID" 부분에 실제 구글 시트의 ID를 넣어야 합니다.
+            // (시트 URL의 /d/ 와 /edit 사이에 있는 긴 문자열)
+            var sheet = SpreadsheetApp.openById("YOUR_SHEET_ID").getSheets()[0];
+            var data = JSON.parse(e.postData.contents);
+            
+            sheet.appendRow([
+              new Date(data.timestamp),
+              data.name,
+              data.studentId,
+              data.score
+            ]);
+            
+            return ContentService
+              .createTextOutput(JSON.stringify({ result: 'success' }))
+              .setMimeType(ContentService.MimeType.JSON);
+          } catch (error) {
+            return ContentService
+              .createTextOutput(JSON.stringify({ result: 'error', message: error.toString() }))
+              .setMimeType(ContentService.MimeType.JSON);
+          }
+        }
+        // ------------------------- [APPS SCRIPT 코드 끝] ---------------------------
+        */
+        // 4. 스크립트를 저장하고, [배포] > [새 배포]를 클릭합니다.
+        // 5. '유형 선택'을 '웹 앱'으로, '액세스 권한이 있는 사용자'를 '모든 사용자'로 설정 후 배포합니다.
+        // 6. 권한을 승인하고, 생성된 '웹 앱 URL'을 복사합니다.
+        // 7. 아래 SCRIPT_URL 변수의 값(따옴표 안 내용)을 방금 복사한 URL로 교체합니다.
+        
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyMccIHAVdkdp_pJqe27y0sJCMaNmSiQASkkdgoNCSmVdfS0v0JD5RzQJgPhEolFUSt/exec';
+
+        const quizData = [
+            { question: "1. 집이나 사무실처럼 좁은 공간의 기기들을 연결하는 네트워크를 무엇이라고 하나요?", options: ["WAN", "MAN", "LAN", "PAN"], answer: "LAN" },
+            { question: "2. 전 세계의 수많은 LAN을 연결하는 가장 거대한 광역 네트워크(WAN)의 대표적인 예는 무엇인가요?", options: ["인트라넷", "이더넷", "인터넷", "블루투스"], answer: "인터넷" },
+            { question: "3. 중앙 허브(스위치)에 모든 컴퓨터가 1:1로 연결되는 네트워크 연결 구조(토폴로지)는 무엇인가요?", options: ["메시형", "버스형", "링형", "스타형"], answer: "스타형" },
+            { question: "4. 서로 다른 네트워크 대역(예: 우리 집과 인터넷)을 연결하고 데이터의 최적 경로를 찾아주는 장비는 무엇인가요?", options: ["스위치", "라우터", "허브", "액세스 포인트"], answer: "라우터" },
+            { question: "5. 동일 네트워크 내에서 MAC 주소를 기반으로 특정 장치에게만 데이터를 전송하는 더 똑똑한 허브 역할을 하는 장비는 무엇인가요?", options: ["라우터", "게이트웨이", "스위치", "모뎀"], answer: "스위치" },
+            { question: "6. 네트워크 카드(NIC)에 고정되어 있으며, 전 세계에서 유일한 물리적 주소는 무엇인가요?", options: ["IP 주소", "서브넷 마스크", "MAC 주소", "게이트웨이 주소"], answer: "MAC 주소" },
+            { question: "7. 네트워크 상에서 기기를 식별하는 논리적 주소이며, 필요에 따라 변경될 수 있는 주소는 무엇인가요?", options: ["MAC 주소", "IP 주소", "DNS 주소", "포트 주소"], answer: "IP 주소" },
+            { question: "8. 'www.google.com'과 같은 도메인 이름을 컴퓨터가 이해하는 IP 주소로 변환해주는 시스템은 무엇인가요?", options: ["DHCP", "NAT", "VPN", "DNS"], answer: "DNS" },
+            { question: "9. 외부의 허가되지 않은 접근으로부터 내부 네트워크를 보호하기 위해 트래픽을 통제하는 보안 시스템은 무엇인가요?", options: ["VPN", "방화벽(Firewall)", "라우터", "스위치"], answer: "방화벽(Firewall)" },
+            { question: "10. 하나의 공인 IP 주소를 여러 기기가 공유하게 하여 IP 주소를 절약하고 내부망을 보호하는 기술은 무엇인가요?", options: ["NAT", "IDS", "VLAN", "DNS"], answer: "NAT" },
+            { question: "11. 데이터 전송의 신뢰성을 보장하고, 데이터가 순서대로 도착하도록 관리하는 인터넷 프로토콜은 무엇인가요?", options: ["IP", "HTTP", "FTP", "TCP"], answer: "TCP" },
+            { question: "12. 데이터 패킷에 주소를 지정하고 목적지까지 최적의 경로로 안내하는 역할을 하는 인터넷 프로토콜은 무엇인가요?", options: ["TCP", "UDP", "IP", "ARP"], answer: "IP" },
+            { question: "13. 공용 네트워크(인터넷)를 통해 암호화된 터널을 만들어, 외부에서도 안전하게 내부 네트워크에 접속할 수 있게 하는 기술은 무엇인가요?", options: ["VLAN", "NAT", "VPN", "DNS"], answer: "VPN" },
+            { question: "14. 하나의 물리적 스위치를 여러 개의 논리적인 네트워크로 분리하여 보안을 강화하고 트래픽을 효율적으로 관리하는 기술은 무엇인가요?", options: ["VPN", "VLAN", "WAN", "PAN"], answer: "VLAN" },
+            { question: "15. 기존 IPv4의 주소 고갈 문제를 해결하기 위해 등장한 128비트 주소 체계의 차세대 인터넷 프로토콜은 무엇인가요?", options: ["IPv5", "IPv6", "TCPv6", "MAC-6"], answer: "IPv6" },
+            { question: "16. 유선 LAN을 구현하는 가장 일반적인 기술로, LAN 케이블을 통해 빠르고 안정적인 연결을 제공하는 것은 무엇인가요?", options: ["Wi-Fi", "블루투스", "이더넷", "적외선"], answer: "이더넷" },
+            { question: "17. IP 주소에서 네트워크 부분과 호스트 부분을 구분하여 IP 주소를 효율적으로 관리하게 해주는 것은 무엇인가요?", options: ["MAC 주소", "서브넷 마스크", "게이트웨이", "DNS 서버"], answer: "서브넷 마스크" },
+            { question: "18. 모든 장치가 서로 직접 연결되어 일부 경로에 장애가 생겨도 다른 경로로 통신이 가능한, 안정성이 가장 뛰어난 토폴로지는 무엇인가요?", options: ["스타형", "버스형", "메시형", "트리형"], answer: "메시형" },
+            { question: "19. 스마트폰과 무선 이어폰을 연결하는 것처럼, 10미터 이내의 개인 장치들을 연결하는 매우 작은 규모의 네트워크는 무엇인가요?", options: ["LAN", "WAN", "MAN", "PAN"], answer: "PAN" },
+            { question: "20. 소프트웨어 정의 네트워킹을 의미하며, 네트워크 제어 및 관리를 소프트웨어를 통해 중앙에서 처리하는 기술은 무엇인가요?", options: ["VLAN", "SDN", "VPN", "NAT"], answer: "SDN" }
+        ];
+
+
+        // DOM 요소
+        const termItems = document.querySelectorAll('.term-item');
+        const userInfoSection = document.getElementById('user-info-section');
+        const quizSection = document.getElementById('quiz-section');
+        const startQuizBtn = document.getElementById('start-quiz-btn');
+        const studentNameInput = document.getElementById('student-name');
+        const studentIdInput = document.getElementById('student-id');
+        const quizContainer = document.getElementById('quiz-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const submitBtnText = document.getElementById('submit-btn-text');
+        const submitLoader = document.getElementById('submit-loader');
+        const resultModal = document.getElementById('result-modal');
+        const scoreEl = document.getElementById('score');
+        const scoreMessageEl = document.getElementById('score-message');
+        const submissionStatusEl = document.getElementById('submission-status');
+        const explanationsEl = document.getElementById('explanations');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+
+        // 아코디언 기능 초기화
+        termItems.forEach(item => {
+            const title = item.querySelector('.term-title');
+            const content = item.querySelector('.term-content');
+            const arrow = item.querySelector('span:last-child');
+            title.addEventListener('click', () => {
+                const isActive = content.classList.contains('active');
+                document.querySelectorAll('.term-content.active').forEach(activeContent => {
+                    if (activeContent !== content) {
+                        activeContent.classList.remove('active');
+                        activeContent.previousElementSibling.querySelector('span:last-child').classList.remove('rotate-180');
+                    }
+                });
+                content.classList.toggle('active');
+                arrow.classList.toggle('rotate-180');
+            });
+        });
+
+        startQuizBtn.addEventListener('click', () => {
+            if (!studentNameInput.value.trim() || !studentIdInput.value.trim()) {
+                alert('이름과 학번을 모두 입력해주세요!');
+                return;
+            }
+            userInfoSection.classList.add('hidden');
+            quizSection.classList.remove('hidden');
+            buildQuiz();
+        });
+
+        function buildQuiz() {
+            quizContainer.innerHTML = '';
+            quizData.forEach((currentQuestion, questionNumber) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.classList.add('mb-8');
+                const questionText = document.createElement('p');
+                questionText.classList.add('text-lg', 'font-semibold', 'mb-4');
+                questionText.innerText = `${currentQuestion.question}`;
+                questionDiv.appendChild(questionText);
+                const optionsDiv = document.createElement('div');
+                optionsDiv.classList.add('space-y-2');
+                currentQuestion.options.forEach(option => {
+                    const label = document.createElement('label');
+                    label.classList.add('block', 'p-4', 'border', 'rounded-lg', 'cursor-pointer', 'transition-colors', 'duration-200', 'quiz-option');
+                    const input = document.createElement('input');
+                    input.type = 'radio';
+                    input.name = `question${questionNumber}`;
+                    input.value = option;
+                    input.classList.add('hidden');
+                    label.appendChild(input);
+                    label.append(` ${option}`);
+                    optionsDiv.appendChild(label);
+                    label.addEventListener('click', () => {
+                        const parent = label.parentElement;
+                        parent.querySelectorAll('.quiz-option').forEach(opt => opt.classList.remove('selected'));
+                        label.classList.add('selected');
+                    });
+                });
+                questionDiv.appendChild(optionsDiv);
+                quizContainer.appendChild(questionDiv);
+            });
+        }
+
+        function calculateScore() {
+            let score = 0;
+            quizData.forEach((currentQuestion, questionNumber) => {
+                const answerContainer = quizContainer.querySelector(`input[name="question${questionNumber}"]:checked`);
+                const userAnswer = answerContainer ? answerContainer.value : undefined;
+                if (userAnswer === currentQuestion.answer) {
+                    score++;
+                }
+            });
+            return score;
+        }
+
+        function showResults() {
+            const score = calculateScore();
+            
+            if (SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbyV7b2yBOK8J9ezGTAHgVIUbQU1qM-M0MVbHIAon1VqzF92VZ0Gfe9Z646doFp9nbhj/exec') {
+                displayResultModal(score, false, true); // URL 미설정 오류로 모달 표시
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtnText.innerText = '제출 중...';
+            submitLoader.classList.remove('hidden');
+            
+            const resultData = {
+                timestamp: new Date().toISOString(),
+                name: studentNameInput.value,
+                studentId: studentIdInput.value,
+                score: Math.round((score / quizData.length) * 100) // 100점 만점으로 변환
+            };
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                body: JSON.stringify(resultData),
+            })
+            .then(() => {
+                displayResultModal(score, true); // 성공으로 간주
+            })
+            .catch(error => {
+                console.error('데이터 제출 실패:', error);
+                displayResultModal(score, false); // 네트워크 오류
+            })
+            .finally(() => {
+                submitBtn.disabled = false;
+                submitBtnText.innerText = '결과 확인 및 제출';
+                submitLoader.classList.add('hidden');
+            });
+        }
+        
+        function displayResultModal(score, submissionSuccess, urlError = false) {
+            let explanationsHTML = '';
+            quizData.forEach((currentQuestion, questionNumber) => {
+                const answerContainer = quizContainer.querySelector(`input[name="question${questionNumber}"]:checked`);
+                const userAnswer = answerContainer ? answerContainer.value : undefined;
+                let explanation = `<div class="p-4 mb-4 rounded-lg ${userAnswer === currentQuestion.answer ? 'correct-answer' : 'wrong-answer'}">`;
+                explanation += `<p class="font-bold">${currentQuestion.question}</p>`;
+                if (userAnswer === currentQuestion.answer) {
+                    explanation += `<p class="text-green-700">정답! 선택한 답: ${userAnswer}</p>`;
+                } else {
+                    explanation += `<p class="text-red-700">오답! 선택한 답: ${userAnswer || '선택 안 함'}</p>`;
+                    explanation += `<p class="text-gray-800">정답은 <strong>${currentQuestion.answer}</strong> 입니다.</p>`;
+                }
+                explanation += `</div>`;
+                explanationsHTML += explanation;
+            });
+
+            const finalScore = Math.round((score / quizData.length) * 100);
+            scoreEl.innerText = `${finalScore}점 / 100점`;
+            let message = "";
+            if (finalScore === 100) message = "완벽해요! 네트워크 전문가시군요! 🥳";
+            else if (finalScore >= 70) message = "훌륭해요! 조금만 더 힘내요! 👍";
+            else if (finalScore >= 50) message = "아쉬워요! 복습을 다시 해볼까요? 😊";
+            else message = "괜찮아요! 다시 도전해봐요! 💪";
+            
+            scoreMessageEl.innerText = message;
+
+            if (urlError) {
+                submissionStatusEl.innerText = '결과를 제출할 수 없습니다. 관리자에게 SCRIPT_URL 설정을 요청하세요.';
+                submissionStatusEl.classList.add('text-red-600');
+                submissionStatusEl.classList.remove('text-green-600');
+            } else if (submissionSuccess) {
+                submissionStatusEl.innerText = '결과가 구글 시트에 성공적으로 제출되었습니다.';
+                submissionStatusEl.classList.add('text-green-600');
+                submissionStatusEl.classList.remove('text-red-600');
+            } else {
+                submissionStatusEl.innerText = '결과 제출에 실패했습니다. 인터넷 연결을 확인해주세요.';
+                submissionStatusEl.classList.add('text-red-600');
+                submissionStatusEl.classList.remove('text-green-600');
+            }
+
+            explanationsEl.innerHTML = explanationsHTML;
+            resultModal.classList.remove('hidden');
+            resultModal.classList.add('flex');
+        }
+
+        submitBtn.addEventListener('click', showResults);
+        
+        closeModalBtn.addEventListener('click', () => {
+            resultModal.classList.add('hidden');
+            resultModal.classList.remove('flex');
+            quizSection.classList.add('hidden');
+            userInfoSection.classList.remove('hidden');
+            studentNameInput.value = '';
+            studentIdInput.value = '';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+
+</body>
+</html>
